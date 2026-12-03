@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Bloco de Notas</title>
+</head>
+<body>
+  <h1>Bloco de Notas</h1>
+
+  <button id="btnNova">Nova nota</button>
+  <button id="btnExcluir">Excluir nota</button>
+  <br><br>
+
+  <select id="lista" size="8"></select>
+  <br><br>
+
+  <input type="text" id="titulo" placeholder="Título">
+  <br><br>
+  <textarea id="texto" rows="15" cols="60" placeholder="Escreva aqui..."></textarea>
+  <p id="status"></p>
+
+<script>
+  var CHAVE = "notas";
+  var notas = [];
+  try {
+    notas = JSON.parse(localStorage.getItem(CHAVE)) || [];
+  } catch (erro) {
+    notas = [];
+  }
+  if (!Array.isArray(notas)) notas = [];
+  var atual = null; 
+  var lista = document.getElementById("lista");
+  var titulo = document.getElementById("titulo");
+  var texto = document.getElementById("texto");
+  var msg = document.getElementById("status");
+
+  function salvar() {
+    localStorage.setItem(CHAVE, JSON.stringify(notas));
+    msg.textContent = "Salvo.";
+  }
+
+  function mostrarLista() {
+    lista.innerHTML = "";
+    notas.forEach(function (n, i) {
+      var op = document.createElement("option");
+      op.value = i;
+      op.textContent = n.titulo || "(sem título)";
+      if (i === atual) op.selected = true;
+      lista.appendChild(op);
+    });
+  }
+
+  function abrir(i) {
+    atual = i;
+    titulo.value = notas[i].titulo;
+    texto.value = notas[i].texto;
+    mostrarLista();
+  }
+
+  function nova() {
+    notas.push({ titulo: "", texto: "" });
+    salvar();
+    abrir(notas.length - 1);
+    titulo.focus();
+  }
+
+  function excluir() {
+    if (atual === null) return;
+    notas.splice(atual, 1);
+    salvar();
+    atual = null;
+    titulo.value = "";
+    texto.value = "";
+    mostrarLista();
+  }
+
+  function editar() {
+    if (atual === null) {
+      notas.push({ titulo: titulo.value, texto: texto.value });
+      atual = notas.length - 1;
+    } else {
+      notas[atual].titulo = titulo.value;
+      notas[atual].texto = texto.value;
+    }
+    salvar();
+    mostrarLista();
+  }
+
+  document.getElementById("btnNova").addEventListener("click", nova);
+  document.getElementById("btnExcluir").addEventListener("click", excluir);
+  lista.addEventListener("change", function () { abrir(Number(lista.value)); });
+  titulo.addEventListener("input", editar);
+  texto.addEventListener("input", editar);
+
+  mostrarLista();
+  if (notas.length > 0) abrir(0);
+</script>
+</body>
+</html>

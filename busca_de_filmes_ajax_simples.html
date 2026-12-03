@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busca de Filmes</title>
+</head>
+<body>
+    <h1>Busca de Filmes</h1>
+
+    <form id="searchForm">
+        <input type="text" id="movieName" placeholder="Digite o nome do filme">
+        <button type="submit">Buscar</button>
+    </form>
+
+    <p id="status"></p>
+    <div id="results"></div>
+
+    <script>
+        // Insira chave OMDb API.
+        const API_KEY = "db37e323";
+
+        const form = document.getElementById("searchForm");
+        const input = document.getElementById("movieName");
+        const status = document.getElementById("status");
+        const results = document.getElementById("results");
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const movie = input.value.trim();
+            results.innerHTML = "";
+
+            if (movie === "") {
+                status.textContent = "Digite o nome de um filme.";
+                return;
+            }
+
+            if (API_KEY === "SUA_CHAVE_AQUI") {
+                status.textContent = "Adicione sua chave da OMDb API no código.";
+                return;
+            }
+
+            status.textContent = "Buscando...";
+
+            try {
+                // Requisição AJAX usando fetch.
+                const response = await fetch(
+                    `https://www.omdbapi.com/?apikey=${API_KEY}&s=${encodeURIComponent(movie)}&type=movie`
+                );
+
+                const data = await response.json();
+
+                if (data.Response === "False") {
+                    status.textContent = "Nenhum filme encontrado.";
+                    return;
+                }
+
+                status.textContent = "Resultados encontrados:";
+
+                data.Search.forEach(function(filme) {
+                    const item = document.createElement("p");
+                    item.textContent = filme.Title + " - " + filme.Year;
+                    results.appendChild(item);
+                });
+
+            } catch (error) {
+                status.textContent = "Erro ao buscar filmes.";
+            }
+        });
+    </script>
+</body>
+</html>

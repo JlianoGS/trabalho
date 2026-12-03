@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora</title>
+</head>
+<body>
+  <h1>Calculadora</h1>
+
+  <input type="number" id="num1" placeholder="Primeiro número">
+  <select id="operacao">
+    <option value="+">+</option>
+    <option value="-">−</option>
+    <option value="*">×</option>
+    <option value="/">÷</option>
+  </select>
+  <input type="number" id="num2" placeholder="Segundo número">
+  <button id="botao">Calcular</button>
+
+  <p id="resultado"></p>
+
+  <script>
+    function calcular(a, b, operacao) {
+      switch (operacao) {
+        case "+": return a + b;
+        case "-": return a - b;
+        case "*": return a * b;
+        case "/": return b === 0 ? "não dá para dividir por zero" : a / b;
+      }
+    }
+
+    document.getElementById("botao").addEventListener("click", () => {
+      const a = document.getElementById("num1").valueAsNumber;
+      const b = document.getElementById("num2").valueAsNumber;
+      const operacao = document.getElementById("operacao").value;
+      const saida = document.getElementById("resultado");
+
+      if (Number.isNaN(a) || Number.isNaN(b)) {
+        saida.textContent = "Preencha os dois números.";
+        return;
+      }
+
+      saida.textContent = "Resultado: " + calcular(a, b, operacao);
+    });
+  </script>
+</body>
+</html>
